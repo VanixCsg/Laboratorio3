@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagrama de Clases — Lab 3 Agencia de Alquiler</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:      #0B1F3A;
+    --navy-mid:  #0F2A50;
+    --blue:      #1A4A8A;
+    --blue-lt:   #2563B0;
+    --accent:    #C8A84B;
+    --accent-lt: #E2C97A;
+    --steel:     #4A6FA5;
+    --silver:    #B8C5D6;
+    --light:     #EAF0F8;
+    --white:     #FFFFFF;
+    --card-bg:   #FFFFFF;
+    --card-head: #0F2A50;
+    --card-attr: #EAF0F8;
+    --card-ops:  #FFFFFF;
+    --border:    #1A4A8A;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--navy);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+    padding: 48px 24px 72px;
+    background-image:
+      radial-gradient(ellipse at 8% 0%,  rgba(26,74,138,0.40) 0%, transparent 52%),
+      radial-gradient(ellipse at 92% 100%, rgba(200,168,75,0.13) 0%, transparent 50%);
+  }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    margin-bottom: 56px;
+    animation: fadeDown .65s ease both;
+  }
+  .tag {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 3.5px;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 4px 16px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  header h1 {
+    font-size: clamp(20px, 3.5vw, 34px);
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: -0.4px;
+  }
+  header h1 span { color: var(--accent); }
+  header p {
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--silver);
+    font-weight: 300;
+  }
+  .rule {
+    width: 56px; height: 3px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    margin: 16px auto 0;
+    border-radius: 2px;
+  }
+
+  /* ── GRID ── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 340px));
+    gap: 32px;
+    max-width: 1280px;
+    margin: 0 auto;
+    justify-content: center;
+  }
+
+  /* ── UML CARD ── */
+  .uml-card {
+    border: 2.5px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow:
+      0 4px 24px rgba(0,0,0,0.35),
+      0 0 0 1px rgba(200,168,75,0.08);
+    animation: fadeUp .55s ease both;
+    transition: transform .25s ease, box-shadow .25s ease;
+    background: var(--card-bg);
+  }
+  .uml-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 36px rgba(0,0,0,0.45), 0 0 0 2px rgba(200,168,75,0.22);
+  }
+  .uml-card:nth-child(2) { animation-delay: .1s; }
+  .uml-card:nth-child(3) { animation-delay: .2s; }
+  .uml-card:nth-child(4) { animation-delay: .3s; }
+
+  /* Class name section */
+  .uml-name {
+    background: var(--card-head);
+    color: var(--white);
+    text-align: center;
+    padding: 14px 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    border-bottom: 2.5px solid var(--accent);
+    position: relative;
+  }
+  .uml-name::after {
+    content: '';
+    position: absolute;
+    bottom: -2.5px; left: 50%; transform: translateX(-50%);
+    width: 48px; height: 2.5px;
+    background: var(--accent-lt);
+    border-radius: 2px;
+  }
+  .stereotype {
+    display: block;
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--accent-lt);
+    letter-spacing: 2px;
+    margin-bottom: 2px;
+    text-transform: uppercase;
+  }
+
+  /* Section labels */
+  .section-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    padding: 6px 14px 4px;
+    color: var(--blue-lt);
+    background: rgba(26,74,138,0.07);
+    border-bottom: 1px solid rgba(26,74,138,0.12);
+  }
+
+  /* Attributes section */
+  .uml-attrs {
+    background: var(--card-attr);
+    border-bottom: 2px solid var(--border);
+    padding: 10px 0 12px;
+  }
+
+  /* Operations section */
+  .uml-ops {
+    background: var(--card-ops);
+    padding: 10px 0 12px;
+  }
+
+  /* Rows */
+  .attr-row, .op-row {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 5px 16px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #1C2D45;
+    border-bottom: 1px solid rgba(26,74,138,0.07);
+    transition: background .15s;
+  }
+  .attr-row:last-child, .op-row:last-child { border-bottom: none; }
+  .attr-row:hover { background: rgba(26,74,138,0.07); }
+  .op-row:hover   { background: rgba(200,168,75,0.07); }
+
+  .visibility {
+    font-weight: 700;
+    font-size: 13px;
+    flex-shrink: 0;
+    width: 14px;
+    text-align: center;
+  }
+  .vis-private  { color: #C0392B; }
+  .vis-public   { color: #1A6B3A; }
+  .vis-protected{ color: #A05000; }
+
+  .attr-name, .op-name {
+    color: #0F2A50;
+    font-weight: 600;
+    flex: 1;
+  }
+  .attr-type { color: var(--blue-lt); font-weight: 400; }
+  .op-sig    { color: #555; font-weight: 400; font-size: 11.5px; }
+  .op-return { color: #C8A84B; font-weight: 600; }
+
+  /* Legend */
+  .legend {
+    max-width: 1280px;
+    margin: 44px auto 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+    animation: fadeUp .7s .4s ease both;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 4px;
+    padding: 8px 16px;
+    font-size: 12px;
+    color: var(--silver);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .legend-vis {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  /* Animations */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(22px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="tag">Laboratorio No. 3</div>
+  <h1>Diagrama de <span>Clases UML</span></h1>
+  <p>Sistema de gestión — Agencia de Alquiler de Autos</p>
+  <p class="user-info">
+    Nombre: Ivan Coronado <br>
+    Cédula: 8-1045-1697
+  </p>
+  <div class="rule"></div>
+</header>
+
+<div class="grid">
+
+  <!-- ═══════════════ CLIENTE ═══════════════ -->
+  <div class="uml-card">
+    <div class="uml-name">
+      <span class="stereotype">«entity»</span>
+      Cliente
+    </div>
+    <div class="uml-attrs">
+      <div class="section-label">Atributos</div>
+      <div class="attr-row"><span class="visibility vis-private">–</span><span class="attr-name">apellido</span><span class="attr-type">: String</span></div>
+      <div class="attr-row"><span class="visibility vis-private">–</span><span class="attr-name">nombre</span><span class="attr-type">: String</span></div>
+      <div class="attr-row"><span class="visibility vis-private">–</span><span class="attr-name">direccion</span><span class="attr-type">: String</span></div>
+      <div class="attr-row"><span class="visibility vis-private">–</span><span class="attr-name">localidad</span><span class="attr-type">: String</span></div>
+      <div class="attr-row"><span class="visibility vis-private">–</span><span class="attr-name">provincia</span><span class="attr-type">: String</span></div>
+      <div class="attr-row"><span class="visibility vis-private">–</span><span class="attr-name">tipoDocumento</span><span class="attr-type">: String</span></div>
+      <div class="attr-row"><span class="visibility vis-private">–</span><span class="attr-name">nroDocumento</span><span class="attr-type">: Integer</span></div>
+      <div class="attr-row"><span class="visibility vis-private">–</span><span class="attr-name">profesion</span><span class="attr-type">: String</span></div>
+      <div class="attr-row"><span class="visibility vis-private">–</span><span class="attr-name">nroLicencia</span><span class="attr-type">: String</span></div>
+      <div class="attr-row"><span class="visibility vis-private">–</span><span class="attr-name">habilitado</span><span class="attr-type">: Boolean</span></div>
+    </div>
+    <div class="uml-ops">
+      <div class="section-label">Operaciones</div>
+      <div class="op-row"><span class="visibility vis-public">+</span><span class="op-name">registrar</span><span class="op-sig">() :</span><span class="op-return"> void</span></div>
+      <div class="op-row"><span class="visibility vis-public">+</span><span class="op-name">actualizar</span><span class="op-sig">() :</span><span class="op-return"> void</span></div>
+      <div class="op-row"><span class="visibility vis-public">+</span><span class="op-name">estaHabilitado</span><span class="op-sig">() :</span><span class="op-return"> Boolean</span></div>
+      <div class="op-row"><span class="visibility vis-public">+</span><span class="op-name">inhabilitarCliente</span><span class="op-sig">() :</span><span class="op-return"> void</span></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ VEHICULO ═══════════════ -->
+  <div class="uml-card">
+    <div class="uml-name">
+      <span class="stereotype">«entity»</span>
+      Vehiculo
+    </div>
+    <div class="uml-attrs">
+      <div class="section-label">Atributos</div>
+      <div class="attr-row"><span class="visibility vis-private">–</span><span class="attr-name">codigo</span><span class="attr-type">: String</span></div>
+      <div class="attr-row"><span class="visibility vis-private">–</span><span class="attr-name">descripcion</span><span class="attr-type">: String</span></div>
+      <div class="attr-row"><span class="visibility vis-private">–</span><span class="attr-name">marca</span><span class="attr-type">: String</span></div>
+      <div class="attr-row"><span class="visibility vis-private">–</span><span class="attr-name">modelo</span><span class="attr-type">: String</span></div>
+      <div class="attr-row"><span class="visibility vis-private">–</span><span class="attr-name">estado</span><span class="attr-type">: EstadoVehiculo</span></div>
+      <div class="attr-row"><span class="visibility vis-private">–</span><span class="attr-name">kilometraje</span><span class="attr-type">: Float</span></div>
+    </div>
+    <div class="uml-ops">
+      <div class="section-label">Operaciones</div>
+      <div class="op-row"><span class="visibility vis-public">+</span><span class="op-name">actualizarFicha</span><span class="op-sig">() :</span><span class="op-return"> void</span></div>
+      <div class="op-row"><span class="visibility vis-public">+</span><span class="op-name">estaDisponible</span><span class="op-sig">() :</span><span class="op-return"> Boolean</span></div>
+      <div class="op-row"><span class="visibility vis-public">+</span><span class="op-name">cambiarEstado</span><span class="op-sig">(estado : EstadoVehiculo) :</span><span class="op-return"> void</span></div>
+      <div class="op-row"><span class="visibility vis-public">+</span><span class="op-name">actualizarKilometraje</span><span class="op-sig">(km : Float) :</span><span class="op-return"> void</span></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ ALQUILER ═══════════════ -->
+  <div class="uml-card">
+    <div class="uml-name">
+      <span class="stereotype">«entity»</span>
+      Alquiler
+    </div>
+    <div class="uml-attrs">
+      <div class="section-label">Atributos</div>
+      <div class="attr-row"><span class="visibility vis-private">–</span><span class="attr-name">fechaAlquiler</span><span class="attr-type">: Date</span></div>
+      <div class="attr-row"><span class="visibility vis-private">–</span><span class="attr-name">cantidadDias</span><span class="attr-type">: Integer</span></div>
+      <div class="attr-row"><span class="visibility vis-private">–</span><span class="attr-name">importeAlquiler</span><span class="attr-type">: Float</span></div>
+      <div class="attr-row"><span class="visibility vis-private">–</span><span class="attr-name">kmInicial</span><span class="attr-type">: Float</span></div>
+      <div class="attr-row"><span class="visibility vis-private">–</span><span class="attr-name">kmFinal</span><span class="attr-type">: Float</span></div>
+      <div class="attr-row"><span class="visibility vis-private">–</span><span class="attr-name">devueltoEnTerminos</span><span class="attr-type">: Boolean</span></div>
+    </div>
+    <div class="uml-ops">
+      <div class="section-label">Operaciones</div>
+      <div class="op-row"><span class="visibility vis-public">+</span><span class="op-name">registrarAlquiler</span><span class="op-sig">() :</span><span class="op-return"> void</span></div>
+      <div class="op-row"><span class="visibility vis-public">+</span><span class="op-name">calcularImporte</span><span class="op-sig">() :</span><span class="op-return"> Float</span></div>
+      <div class="op-row"><span class="visibility vis-public">+</span><span class="op-name">registrarDevolucion</span><span class="op-sig">(kmFinal : Float) :</span><span class="op-return"> void</span></div>
+      <div class="op-row"><span class="visibility vis-public">+</span><span class="op-name">getFechaDevolucion</span><span class="op-sig">() :</span><span class="op-return"> Date</span></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ REPARACION ═══════════════ -->
+  <div class="uml-card">
+    <div class="uml-name">
+      <span class="stereotype">«entity»</span>
+      Reparacion
+    </div>
+    <div class="uml-attrs">
+      <div class="section-label">Atributos</div>
+      <div class="attr-row"><span class="visibility vis-private">–</span><span class="attr-name">fecha</span><span class="attr-type">: Date</span></div>
+      <div class="attr-row"><span class="visibility vis-private">–</span><span class="attr-name">motivo</span><span class="attr-type">: String</span></div>
+      <div class="attr-row"><span class="visibility vis-private">–</span><span class="attr-name">costoReparacion</span><span class="attr-type">: Float</span></div>
+      <div class="attr-row"><span class="visibility vis-private">–</span><span class="attr-name">diasNoDisponible</span><span class="attr-type">: Integer</span></div>
+    </div>
+    <div class="uml-ops">
+      <div class="section-label">Operaciones</div>
+      <div class="op-row"><span class="visibility vis-public">+</span><span class="op-name">registrarReparacion</span><span class="op-sig">() :</span><span class="op-return"> void</span></div>
+      <div class="op-row"><span class="visibility vis-public">+</span><span class="op-name">getCosto</span><span class="op-sig">() :</span><span class="op-return"> Float</span></div>
+      <div class="op-row"><span class="visibility vis-public">+</span><span class="op-name">getDiasNoDisponible</span><span class="op-sig">() :</span><span class="op-return"> Integer</span></div>
+      <div class="op-row"><span class="visibility vis-public">+</span><span class="op-name">superaMontoEstablecido</span><span class="op-sig">(limite : Float) :</span><span class="op-return"> Boolean</span></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ── LEGEND ── -->
+<div class="legend">
+  <div class="legend-item"><span class="legend-vis vis-public">+</span> public</div>
+  <div class="legend-item"><span class="legend-vis vis-private">–</span> private</div>
+  <div class="legend-item"><span class="legend-vis vis-protected">#</span> protected</div>
+  <div class="legend-item" style="color:#aaa; font-size:11px;">nombre : TipoDato &nbsp;·&nbsp; operacion(param) : retorno</div>
+</div>
+
+</body>
+                                                                                                                                                            </html>
